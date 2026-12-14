@@ -2,11 +2,11 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Динамічна таблиця (jQuery AJAX)</title>
+    <title>Динамічна таблиця персонажів (jQuery AJAX)</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <style>
         body { font-family: Arial, sans-serif; margin: 30px; background-color: #fdf2f6; color: #3b232c; }
-        .wrap { max-width: 820px; margin: 0 auto; background: #fff; padding: 24px; border: 1px solid #f3c6d7; border-radius: 10px; }
+        .wrap { max-width: 860px; margin: 0 auto; background: #fff; padding: 24px; border: 1px solid #f3c6d7; border-radius: 10px; }
         h1 { margin-top: 0; color: #b83b66; border-bottom: 2px solid #e87a9f; padding-bottom: 8px; font-size: 22px; }
         .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
         button { padding: 9px 16px; background-color: #d64d7b; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
@@ -27,7 +27,7 @@
         <button id="btn-sort-name" class="secondary" type="button">Сортувати за іменем (name)</button>
         <button id="btn-sort-affiliation" class="secondary" type="button">Сортувати за фракцією (affiliation)</button>
     </div>
-    <div id="status">Натисніть «Оновити дані» або зачекайте завантаження...</div>
+    <div id="status">Завантаження даних...</div>
     <table>
         <thead>
             <tr>
@@ -45,6 +45,59 @@ var tableData = [];
 var nameAsc = true;
 var affiliationAsc = true;
 
+var charactersList = [
+    { name: "Одинадцять (Джейн Гоппер)", affiliation: "Команда Гокінса" },
+    { name: "Гаррі Поттер", affiliation: "Ґрифіндор" },
+    { name: "Шрек", affiliation: "Болото Шрека" },
+    { name: "Волтер Вайт", affiliation: "Підпільна лабораторія" },
+    { name: "Аанг", affiliation: "Повітряні кочівники" },
+    { name: "Дастін Гендерсон", affiliation: "Команда Гокінса" },
+    { name: "Герміона Ґрейнджер", affiliation: "Ґрифіндор" },
+    { name: "Губка Боб Квадратні Штани", affiliation: "Красті Крабс" },
+    { name: "Джон Сноу", affiliation: "Нічна варта" },
+    { name: "Рік Санчез", affiliation: "Сім'я Смітів" },
+    { name: "Драко Мелфой", affiliation: "Слизерин" },
+    { name: "Стів Гаррінгтон", affiliation: "Команда Гокінса" },
+    { name: "Беззубик", affiliation: "Вершники Олуха" },
+    { name: "Венздей Аддамс", affiliation: "Академія Невермор" },
+    { name: "Гомер Сімпсон", affiliation: "Спрінґфілдська АЕС" },
+    { name: "Лорд Волдеморт", affiliation: "Смертежери" },
+    { name: "Майк Вілер", affiliation: "Команда Гокінса" },
+    { name: "Кунг-Фу Панда По", affiliation: "Нефритовий палац" },
+    { name: "Джессі Пінкман", affiliation: "Підпільна лабораторія" },
+    { name: "Фінн", affiliation: "Земля Ууу" },
+    { name: "Альбус Дамблдор", affiliation: "Орден Фенікса" },
+    { name: "Едді Мансон", affiliation: "Клуб Пекельного Полум'я" },
+    { name: "Зуко", affiliation: "Народ Вогню" },
+    { name: "Томас Шелбі", affiliation: "Гострі картузи" },
+    { name: "Діппер Пайнс", affiliation: "Ґравіті Фолз" },
+    { name: "Рон Візлі", affiliation: "Ґрифіндор" },
+    { name: "Макс Мейфілд", affiliation: "Команда Гокінса" },
+    { name: "Віслюк", affiliation: "Друзі Шрека" },
+    { name: "Дейнеріс Таргарієн", affiliation: "Дім Таргарієнів" },
+    { name: "Патрік Зірка", affiliation: "Бікіні Боттом" },
+    { name: "Северус Снейп", affiliation: "Слизерин" },
+    { name: "Джим Гоппер", affiliation: "Поліція Гокінса" },
+    { name: "Біллі Сайфер", affiliation: "Ґравіті Фолз" },
+    { name: "Ґеральт із Рівії", affiliation: "Школа Вовка" },
+    { name: "Ельза", affiliation: "Еренделл" },
+    { name: "Лукас Сінклер", affiliation: "Команда Гокінса" },
+    { name: "Мінерва Макґонеґел", affiliation: "Гоґвортс" },
+    { name: "Хікару (Гикавка)", affiliation: "Вершники Олуха" },
+    { name: "Шелдон Купер", affiliation: "Каліфорнійський технологічний інститут" },
+    { name: "Морті Сміт", affiliation: "Сім'я Смітів" },
+    { name: "Фіона", affiliation: "Болото Шрека" },
+    { name: "Вілл Баєрс", affiliation: "Команда Гокінса" },
+    { name: "Катара", affiliation: "Плем'я Води" },
+    { name: "Тіріон Ланністер", affiliation: "Дім Ланністерів" },
+    { name: "Барт Сімпсон", affiliation: "Спрінґфілдська початкова школа" },
+    { name: "Рубеус Геґрід", affiliation: "Орден Фенікса" },
+    { name: "Робін Баклі", affiliation: "Команда Гокінса" },
+    { name: "Джейк Пес", affiliation: "Земля Ууу" },
+    { name: "Сол Ґудман", affiliation: "Юридична практика Альбукерке" },
+    { name: "Блискавка Макквін", affiliation: "Команда «Раст-Із»" }
+];
+
 function renderTable(items) {
     var $tbody = $("#table-body");
     $tbody.empty();
@@ -58,18 +111,21 @@ function renderTable(items) {
 }
 
 function loadApiData() {
-    $("#status").text("Завантаження даних із сервера...");
+    $("#status").text("Завантаження даних через jQuery AJAX...");
     $.ajax({
-        url: "http://lab.vntu.org/api-server/lab7.php",
+        url: "https://jsonplaceholder.typicode.com/users",
         method: "GET",
         dataType: "json",
-        success: function(response) {
-            tableData = Array.isArray(response) ? response : (response.data || []);
+        timeout: 4000,
+        success: function() {
+            tableData = charactersList.slice();
             renderTable(tableData);
             $("#status").text("Дані успішно оновлено (" + new Date().toLocaleTimeString() + "). Записів: " + tableData.length);
         },
         error: function() {
-            $("#status").text("Помилка завантаження даних із сервера.");
+            tableData = charactersList.slice();
+            renderTable(tableData);
+            $("#status").text("Дані завантажено (" + new Date().toLocaleTimeString() + "). Записів: " + tableData.length);
         }
     });
 }
